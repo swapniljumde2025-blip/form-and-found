@@ -3,13 +3,17 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Search, ShoppingBag, X, ArrowUpRight, Plus, Minus,
   Trash2, Box, PackageCheck, Truck, ShieldCheck, Sparkles,
-  ChevronLeft, ChevronRight, Maximize2
+  ChevronLeft, ChevronRight, Maximize2, Share2, Copy
 } from 'lucide-react';
 import { api, imageUrl, money } from '../api';
+import { useNavigate, useParams } from 'react-router-dom';
 import '../styles.css';
 
 const WHATSAPP_NUMBER = '919270121685';
 const BUSINESS_EMAIL = 'swapniljumde2025@gmail.com';
+
+const productSlug = p => p.slug || `${(p.name || 'product').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}-${p._id}`;
+const productLink = p => `${window.location.origin}/product/${productSlug(p)}`;
 
 const demo = [
   {
@@ -114,6 +118,8 @@ const heroSlides = [
 ];
 
 export default function StorePage() {
+  const navigate = useNavigate();
+  const { slug } = useParams();
   const [products, setProducts] = useState(demo);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -176,6 +182,39 @@ export default function StorePage() {
   useEffect(() => {
     refresh();
   }, []);
+
+  // Open a product automatically when its unique URL is visited.
+  useEffect(() => {
+    if (!slug || !products.length) return;
+    const match = products.find(p => productSlug(p) === slug || p._id === slug);
+    if (match) {
+      setSelected(match);
+      setSelectedImageIndex(0);
+      setImagePreviewOpen(false);
+    }
+  }, [slug, products]);
+
+  // Keep the browser tab title relevant to the shared product.
+  useEffect(() => {
+    document.title = selected ? `${selected.name} | TRIMERGE` : 'TRIMERGE | Designed with imagination';
+    return () => { document.title = 'TRIMERGE'; };
+  }, [selected]);
+
+  const shareProduct = async (product) => {
+    const url = productLink(product);
+    const shareData = { title: product.name, text: `Check out ${product.name} on TRIMERGE`, url };
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        setNotice('Product link copied. Share it with your friends!');
+      } else {
+        window.prompt('Copy this product link:', url);
+      }
+    } catch (error) {
+      if (error?.name !== 'AbortError') setNotice('Unable to share this product. Please copy its link from the address bar.');
+    }
+  };
 
   useEffect(() => {
     localStorage.setItem('store_cart', JSON.stringify(cart));
@@ -249,6 +288,7 @@ export default function StorePage() {
     setSelected(null);
     setSelectedImageIndex(0);
     setImagePreviewOpen(false);
+    if (slug) navigate('/');
   };
 
   const add = (p, color) => {
@@ -701,6 +741,7 @@ Please confirm my order, delivery charges and payment details.`;
                   setSelected(p);
                   setSelectedImageIndex(0);
                   setImagePreviewOpen(false);
+                  navigate(`/product/${productSlug(p)}`);
                 }}
               >
                 <div className={`product-visual visual-${i % 4}`}>
@@ -715,6 +756,16 @@ Please confirm my order, delivery charges and payment details.`;
                   {p.featured && (
                     <span className="tag">FEATURED</span>
                   )}
+
+                  <button
+                    type="button"
+                    className="product-share-button"
+                    aria-label={`Share ${p.name}`}
+                    title="Share product"
+                    onClick={e => { e.stopPropagation(); shareProduct(p); }}
+                  >
+                    <Share2 size={17} />
+                  </button>
 
                   <button
                     className="quick-add"
@@ -959,6 +1010,9 @@ Please confirm my order, delivery charges and payment details.`;
               <span className="eyebrow">{selected.category}</span>
               <h2>{selected.name}</h2>
               <b className="detail-price">{money(selected.price)}</b>
+              <button type="button" className="share-product-detail" onClick={() => shareProduct(selected)}>
+                <Share2 size={17} /> Share this product
+              </button>
               <p>{selected.description}</p>
 
               <div className="specs">

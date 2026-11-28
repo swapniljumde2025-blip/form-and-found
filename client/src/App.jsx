@@ -15,6 +15,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<StorePage />} />
+        <Route path="/product/:slug" element={<StorePage />} />
         <Route path="/dashboard/login" element={<LoginPage />} />
         <Route path="/dashboard" element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
           <Route index element={<OverviewPage />} />
