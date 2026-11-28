@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Package, ShoppingCart, Settings, ExternalLink, LogOut, Plus } from 'lucide-react';
+import { LayoutDashboard, Package, ShoppingCart, Settings, ExternalLink, LogOut, Plus, Images } from 'lucide-react';
 import '../dashboard.css';
 
 export default function DashboardLayout() {
@@ -17,6 +17,7 @@ export default function DashboardLayout() {
         <NavLink end to="/dashboard"><LayoutDashboard size={17}/> Overview</NavLink>
         <NavLink to="/dashboard/products"><Package size={17}/> Products</NavLink>
         <NavLink to="/dashboard/orders"><ShoppingCart size={17}/> Orders</NavLink>
+        <NavLink to="/dashboard/banners"><Images size={17}/> Hero banners</NavLink>
         <NavLink to="/dashboard/settings"><Settings size={17}/> Settings</NavLink>
       </nav>
       <div className="tr-sidebar-bottom">

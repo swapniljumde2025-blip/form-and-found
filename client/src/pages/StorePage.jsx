@@ -3,17 +3,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Search, ShoppingBag, X, ArrowUpRight, Plus, Minus,
   Trash2, Box, PackageCheck, Truck, ShieldCheck, Sparkles,
-  ChevronLeft, ChevronRight, Maximize2, Share2, Copy
+  ChevronLeft, ChevronRight, Maximize2
 } from 'lucide-react';
 import { api, imageUrl, money } from '../api';
-import { useNavigate, useParams } from 'react-router-dom';
 import '../styles.css';
 
 const WHATSAPP_NUMBER = '919270121685';
 const BUSINESS_EMAIL = 'swapniljumde2025@gmail.com';
-
-const productSlug = p => p.slug || `${(p.name || 'product').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}-${p._id}`;
-const productLink = p => `${window.location.origin}/product/${productSlug(p)}`;
 
 const demo = [
   {
@@ -90,42 +86,29 @@ const blank = {
   images: []
 };
 
-const heroSlides = [
-  {
-    image: '/HeroMain.jpeg',
-    alt: 'New 3D-printed product collection from Trimerge',
-    eyebrow: 'NEW FROM TRIMERGE',
-    title: <>Made to <em>stand out.</em></>,
-    description: 'Fresh designs, thoughtful details and everyday objects reimagined through 3D printing.',
-    note: 'NEW PRODUCT COLLECTION'
-  },
-  {
-    image: '/lithoimg.jpeg',
-    alt: 'Glowing 3D-printed lithophane lamp',
-    eyebrow: 'LIGHT, LAYER BY LAYER',
-    title: <>A little <em>light.</em></>,
-    description: 'Turn your favourite moments into a glowing lithophane lamp, crafted layer by layer.',
-    note: 'LITHOPHANE LAMP'
-  },
-  {
-    image: '/lipstickeychain.jpeg',
-    alt: '3D-printed lipstick holder and keychain',
-    eyebrow: 'SMALL DESIGN. BIG PERSONALITY.',
-    title: <>Carry your <em>style.</em></>,
-    description: 'A playful lipstick holder and keychain, designed to keep your everyday essentials close.',
-    note: 'LIPSTICK HOLDER + KEYCHAIN'
-  }
+const fallbackHeroSlides = [
+  { image: '/HeroMain.jpeg', alt: 'New 3D-printed product collection from Trimerge', eyebrow: 'NEW FROM TRIMERGE', title: 'Made to stand out.', description: 'Fresh designs, thoughtful details and everyday objects reimagined through 3D printing.', note: 'NEW PRODUCT COLLECTION', buttonText: 'Explore the collection', buttonLink: '#shop' },
+  { image: '/lithoimg.jpeg', alt: 'Glowing 3D-printed lithophane lamp', eyebrow: 'LIGHT, LAYER BY LAYER', title: 'A little light.', description: 'Turn your favourite moments into a glowing lithophane lamp, crafted layer by layer.', note: 'LITHOPHANE LAMP', buttonText: 'Explore the collection', buttonLink: '#shop' },
+  { image: '/lipstickeychain.jpeg', alt: '3D-printed lipstick holder and keychain', eyebrow: 'SMALL DESIGN. BIG PERSONALITY.', title: 'Carry your style.', description: 'A playful lipstick holder and keychain, designed to keep your everyday essentials close.', note: 'LIPSTICK HOLDER + KEYCHAIN', buttonText: 'Explore the collection', buttonLink: '#shop' }
 ];
 
 export default function StorePage() {
-  const navigate = useNavigate();
-  const { slug } = useParams();
   const [products, setProducts] = useState(demo);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [sort, setSort] = useState('featured');
   const [activeHero, setActiveHero] = useState(0);
+  const [heroSlides, setHeroSlides] = useState(fallbackHeroSlides);
+
+  useEffect(() => {
+    api('/banners').then(items => {
+      if (Array.isArray(items) && items.length) {
+        setHeroSlides(items.map(item => ({ ...item, alt: item.title, image: item.mobileImage && window.matchMedia('(max-width: 640px)').matches ? item.mobileImage : item.image })));
+        setActiveHero(0);
+      }
+    }).catch(() => {});
+  }, []);
 
   const showHero = (index) => {
     setActiveHero((index + heroSlides.length) % heroSlides.length);
@@ -182,39 +165,6 @@ export default function StorePage() {
   useEffect(() => {
     refresh();
   }, []);
-
-  // Open a product automatically when its unique URL is visited.
-  useEffect(() => {
-    if (!slug || !products.length) return;
-    const match = products.find(p => productSlug(p) === slug || p._id === slug);
-    if (match) {
-      setSelected(match);
-      setSelectedImageIndex(0);
-      setImagePreviewOpen(false);
-    }
-  }, [slug, products]);
-
-  // Keep the browser tab title relevant to the shared product.
-  useEffect(() => {
-    document.title = selected ? `${selected.name} | TRIMERGE` : 'TRIMERGE | Designed with imagination';
-    return () => { document.title = 'TRIMERGE'; };
-  }, [selected]);
-
-  const shareProduct = async (product) => {
-    const url = productLink(product);
-    const shareData = { title: product.name, text: `Check out ${product.name} on TRIMERGE`, url };
-    try {
-      if (navigator.share) await navigator.share(shareData);
-      else if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
-        setNotice('Product link copied. Share it with your friends!');
-      } else {
-        window.prompt('Copy this product link:', url);
-      }
-    } catch (error) {
-      if (error?.name !== 'AbortError') setNotice('Unable to share this product. Please copy its link from the address bar.');
-    }
-  };
 
   useEffect(() => {
     localStorage.setItem('store_cart', JSON.stringify(cart));
@@ -288,7 +238,6 @@ export default function StorePage() {
     setSelected(null);
     setSelectedImageIndex(0);
     setImagePreviewOpen(false);
-    if (slug) navigate('/');
   };
 
   const add = (p, color) => {
@@ -597,7 +546,7 @@ Please confirm my order, delivery charges and payment details.`;
       key={slide.image}
       aria-hidden={index !== activeHero}
     >
-      <img src={slide.image} alt={slide.alt} className="hero-bg" />
+      <picture className="hero-picture"><source media="(max-width: 640px)" srcSet={slide.mobileImage || slide.image}/><img src={slide.image} alt={slide.alt} className="hero-bg" /></picture>
       <div className="hero-scrim" />
       <div className="hero-copy">
         <span className="eyebrow">
@@ -606,8 +555,8 @@ Please confirm my order, delivery charges and payment details.`;
         </span>
         <h1>{slide.title}</h1>
         <p>{slide.description}</p>
-        <a className="btn btn-dark" href="#shop">
-          Explore the collection <ArrowUpRight size={17} />
+        <a className="btn btn-dark" href={slide.buttonLink || '#shop'}>
+          {slide.buttonText || 'Explore the collection'} <ArrowUpRight size={17} />
         </a>
         <div className="hero-note">
           <span>{String(index + 1).padStart(2, '0')} / {String(heroSlides.length).padStart(2, '0')}</span>
@@ -741,7 +690,6 @@ Please confirm my order, delivery charges and payment details.`;
                   setSelected(p);
                   setSelectedImageIndex(0);
                   setImagePreviewOpen(false);
-                  navigate(`/product/${productSlug(p)}`);
                 }}
               >
                 <div className={`product-visual visual-${i % 4}`}>
@@ -756,16 +704,6 @@ Please confirm my order, delivery charges and payment details.`;
                   {p.featured && (
                     <span className="tag">FEATURED</span>
                   )}
-
-                  <button
-                    type="button"
-                    className="product-share-button"
-                    aria-label={`Share ${p.name}`}
-                    title="Share product"
-                    onClick={e => { e.stopPropagation(); shareProduct(p); }}
-                  >
-                    <Share2 size={17} />
-                  </button>
 
                   <button
                     className="quick-add"
@@ -1010,9 +948,6 @@ Please confirm my order, delivery charges and payment details.`;
               <span className="eyebrow">{selected.category}</span>
               <h2>{selected.name}</h2>
               <b className="detail-price">{money(selected.price)}</b>
-              <button type="button" className="share-product-detail" onClick={() => shareProduct(selected)}>
-                <Share2 size={17} /> Share this product
-              </button>
               <p>{selected.description}</p>
 
               <div className="specs">

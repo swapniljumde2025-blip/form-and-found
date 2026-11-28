@@ -9,13 +9,13 @@ import ProductsPage from './pages/dashboard/ProductsPage';
 import AddProductPage from './pages/dashboard/AddProductPage';
 import OrdersPage from './pages/dashboard/OrdersPage';
 import SettingsPage from './pages/dashboard/SettingsPage';
+import BannersPage from './pages/dashboard/BannersPage';
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<StorePage />} />
-        <Route path="/product/:slug" element={<StorePage />} />
         <Route path="/dashboard/login" element={<LoginPage />} />
         <Route path="/dashboard" element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
           <Route index element={<OverviewPage />} />
@@ -23,6 +23,7 @@ export default function App() {
           <Route path="products/new" element={<AddProductPage />} />
           <Route path="products/:id/edit" element={<AddProductPage />} />
           <Route path="orders" element={<OrdersPage />} />
+          <Route path="banners" element={<BannersPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
