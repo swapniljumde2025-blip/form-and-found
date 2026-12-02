@@ -113,7 +113,7 @@ async function shareProduct(product) {
 }
 
 export default function StorePage() {
-  const [products, setProducts] = useState(demo);
+  const [products, setProducts] = useState();
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');

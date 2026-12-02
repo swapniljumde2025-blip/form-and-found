@@ -910,3 +910,40 @@ footer { flex-wrap: wrap; gap: 18px 28px; }
   padding: 12px;
   box-sizing: border-box;
 }
+/* Product cards: preserve each uploaded image's original aspect ratio */
+.product-visual {
+  width: 100%;
+  height: auto !important;
+  min-height: 0;
+  aspect-ratio: auto !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.product-visual img {
+  display: block;
+  width: 100%;
+  height: auto !important;
+  max-height: 350px;
+  object-fit: contain !important;
+  object-position: center;
+  padding: 8px;
+  box-sizing: border-box;
+  transform: none !important;
+}
+
+/* Do not reintroduce fixed image heights on smaller screens */
+@media (max-width: 650px) {
+  .product-visual {
+    height: auto !important;
+    min-height: 0;
+    aspect-ratio: auto !important;
+  }
+
+  .product-visual img {
+    height: auto !important;
+    max-height: 280px;
+  }
+}
