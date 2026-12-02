@@ -113,7 +113,7 @@ async function shareProduct(product) {
 }
 
 export default function StorePage() {
-  const [products, setProducts] = useState();
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
@@ -172,10 +172,11 @@ export default function StorePage() {
   const refresh = async () => {
     try {
       const p = await api('/products');
-      setProducts(p);
+      setProducts(Array.isArray(p) ? p : []);
     } catch (e) {
+      setProducts([]);
       setNotice(
-        'Showing preview products. Connect the API and MongoDB to load your live catalogue.'
+        'Unable to load products right now. Please refresh the page or try again shortly.'
       );
     } finally {
       setLoading(false);
@@ -226,7 +227,7 @@ export default function StorePage() {
 
   const visible = useMemo(
     () =>
-      products
+      (Array.isArray(products) ? products : [])
         .filter(
           p =>
             (category === 'All' || p.category === category) &&
@@ -333,8 +334,8 @@ export default function StorePage() {
         api('/orders')
       ]);
 
-      setProducts(p);
-      setOrders(o);
+      setProducts(Array.isArray(p) ? p : []);
+      setOrders(Array.isArray(o) ? o : []);
     } catch (e) {
       setNotice(e.message);
     }
