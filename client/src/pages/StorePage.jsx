@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Search, ShoppingBag, X, ArrowUpRight, Plus, Minus,
   Trash2, Box, PackageCheck, Truck, ShieldCheck, Sparkles,
-  ChevronLeft, ChevronRight, Maximize2
+  ChevronLeft, ChevronRight, Maximize2, Share2
 } from 'lucide-react';
 import { api, imageUrl, money } from '../api';
 import '../styles.css';
@@ -91,6 +91,26 @@ const fallbackHeroSlides = [
   { image: '/lithoimg.jpeg', alt: 'Glowing 3D-printed lithophane lamp', eyebrow: 'LIGHT, LAYER BY LAYER', title: 'A little light.', description: 'Turn your favourite moments into a glowing lithophane lamp, crafted layer by layer.', note: 'LITHOPHANE LAMP', buttonText: 'Explore the collection', buttonLink: '#shop' },
   { image: '/lipstickeychain.jpeg', alt: '3D-printed lipstick holder and keychain', eyebrow: 'SMALL DESIGN. BIG PERSONALITY.', title: 'Carry your style.', description: 'A playful lipstick holder and keychain, designed to keep your everyday essentials close.', note: 'LIPSTICK HOLDER + KEYCHAIN', buttonText: 'Explore the collection', buttonLink: '#shop' }
 ];
+
+function productSlug(product) {
+  return product.slug || `${(product.name || 'product').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${String(product._id || '').slice(-6)}`;
+}
+
+async function shareProduct(product) {
+  const url = `${window.location.origin}/product/${productSlug(product)}`;
+  const shareData = { title: product.name, text: `Check out ${product.name} on TRIMERGE`, url };
+  try {
+    if (navigator.share) await navigator.share(shareData);
+    else if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+      window.alert('Product link copied!');
+    } else {
+      window.prompt('Copy this product link:', url);
+    }
+  } catch (error) {
+    if (error?.name !== 'AbortError') window.alert('Unable to share this product. Please try copying its link.');
+  }
+}
 
 export default function StorePage() {
   const [products, setProducts] = useState(demo);
@@ -706,6 +726,16 @@ Please confirm my order, delivery charges and payment details.`;
                   )}
 
                   <button
+                    type="button"
+                    className="product-share-button"
+                    aria-label={`Share ${p.name}`}
+                    title="Share product"
+                    onClick={e => { e.stopPropagation(); shareProduct(p); }}
+                  >
+                    <Share2 size={16} />
+                  </button>
+
+                  <button
                     className="quick-add"
                     onClick={e => {
                       e.stopPropagation();
@@ -948,6 +978,7 @@ Please confirm my order, delivery charges and payment details.`;
               <span className="eyebrow">{selected.category}</span>
               <h2>{selected.name}</h2>
               <b className="detail-price">{money(selected.price)}</b>
+              <button type="button" className="share-product-detail" onClick={() => shareProduct(selected)}><Share2 size={16} /> Share this product</button>
               <p>{selected.description}</p>
 
               <div className="specs">

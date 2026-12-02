@@ -76,6 +76,15 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+// Get one active product by its shareable slug
+router.get('/slug/:slug', async (req, res, next) => {
+  try {
+    const product = await Product.findOne({ slug: req.params.slug, active: true });
+    if (!product) return res.status(404).json({ message: 'Product not found.' });
+    res.json(product);
+  } catch (e) { next(e); }
+});
+
 // Get all products for admin
 router.get('/admin/all', requireAdmin, async (_req, res, next) => {
   try {

@@ -643,3 +643,240 @@ footer { flex-wrap: wrap; gap: 18px 28px; }
 }
 
 .hero-picture{position:absolute;inset:0;display:block;z-index:0}.hero-picture .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+
+
+/* Product sharing and direct shared-product page */
+.product-visual {
+  position: relative;
+}
+
+.product-share-button {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(30,38,31,.14);
+  border-radius: 50%;
+  background: rgba(255,255,255,.94);
+  color: #283128;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(0,0,0,.08);
+  transition: transform .2s, background .2s;
+}
+
+.product-share-button:hover {
+  transform: translateY(-2px);
+  background: #dce7b7;
+}
+
+.share-product-detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border: 1px solid #d8ddd2;
+  border-radius: 999px;
+  background: #fff;
+  color: #293128;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.share-product-detail:hover {
+  background: #f2f5e9;
+}
+
+.shared-product-state {
+  min-height: 70vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px;
+  text-align: center;
+}
+
+.shared-product-page {
+  min-height: 100vh;
+  background: #f7f7f2;
+  color: #252b24;
+}
+
+.shared-product-header {
+  height: 76px;
+  padding: 0 clamp(20px, 6vw, 90px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e6e8df;
+  background: #fff;
+}
+
+.shared-product-header > span {
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+.shared-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #3a4438;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.shared-product-content {
+  width: min(1180px, 90%);
+  margin: 55px auto;
+  display: grid;
+  grid-template-columns: minmax(0,1.05fr) minmax(320px,.95fr);
+  gap: clamp(35px,6vw,80px);
+  align-items: start;
+}
+
+.shared-product-gallery > img {
+  width: 100%;
+  max-height: 660px;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #eeefe9;
+  border-radius: 18px;
+}
+
+.shared-product-no-image {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #eeefe9;
+  border-radius: 18px;
+  letter-spacing: .2em;
+}
+
+.shared-product-thumbs {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.shared-product-thumbs button {
+  width: 72px;
+  height: 72px;
+  padding: 3px;
+  border: 1px solid #d8ddd2;
+  border-radius: 9px;
+  background: white;
+  cursor: pointer;
+}
+
+.shared-product-thumbs button.active {
+  border: 2px solid #68794a;
+}
+
+.shared-product-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.shared-product-info {
+  padding-top: 20px;
+}
+
+.shared-product-info h1 {
+  margin: 12px 0;
+  font-size: clamp(34px,4vw,54px);
+  line-height: 1.08;
+}
+
+.shared-product-price {
+  display: block;
+  margin: 18px 0;
+  font-size: 25px;
+}
+
+.shared-product-description {
+  color: #646b60;
+  line-height: 1.8;
+}
+
+.shared-product-specs {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 12px;
+  padding: 22px 0;
+  margin: 22px 0;
+  border-top: 1px solid #e0e3d9;
+  border-bottom: 1px solid #e0e3d9;
+}
+
+.shared-product-specs span {
+  color: #777e73;
+  font-size: 12px;
+}
+
+.shared-product-specs strong {
+  display: block;
+  margin-top: 7px;
+  color: #293128;
+  font-size: 14px;
+}
+
+.shared-product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.shared-product-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  text-decoration: none;
+}
+
+.shared-product-footnote {
+  margin-top: 28px;
+  color: #858b80;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .shared-product-content {
+    grid-template-columns: 1fr;
+    margin: 25px auto;
+    gap: 25px;
+  }
+
+  .shared-product-info {
+    padding-top: 0;
+  }
+
+  .shared-product-header {
+    height: 64px;
+  }
+
+  .shared-product-specs {
+    grid-template-columns: repeat(2,1fr);
+  }
+}
+
+/* Add breathing room between product price and share button */
+.share-product-detail {
+  display: flex;
+  width: fit-content;
+  margin-top: 18px;
+  margin-bottom: 22px;
+  padding: 11px 16px;
+  gap: 9px;
+}
