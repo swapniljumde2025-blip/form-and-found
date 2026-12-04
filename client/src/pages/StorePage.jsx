@@ -134,12 +134,17 @@ export default function StorePage() {
     setActiveHero((index + heroSlides.length) % heroSlides.length);
   };
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setActiveHero(current => (current + 1) % heroSlides.length);
-    }, 6000);
-    return () => window.clearInterval(timer);
-  }, []);
+  
+useEffect(() => {
+  if (heroSlides.length <= 1) return;
+
+  const timer = window.setInterval(() => {
+    setActiveHero(current => (current + 1) % heroSlides.length);
+  }, 6000);
+
+  return () => window.clearInterval(timer);
+}, [heroSlides.length]);
+
 
   const [cart, setCart] = useState(
     () => JSON.parse(localStorage.getItem('store_cart') || '[]')
