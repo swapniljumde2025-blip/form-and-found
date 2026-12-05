@@ -947,3 +947,64 @@ footer { flex-wrap: wrap; gap: 18px 28px; }
     max-height: 280px;
   }
 }
+
+
+/* TRIMERGE discounted product pricing */
+.product-pricing,
+.detail-pricing,
+.shared-product-pricing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.product-pricing { justify-content: flex-end; }
+.product-current-price { color: var(--ink); font-size: 14px; white-space: nowrap; }
+.product-original-price,
+.detail-original-price,
+.shared-product-original-price {
+  color: #92978d;
+  text-decoration: line-through;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.product-discount,
+.detail-discount,
+.shared-product-discount {
+  color: #587044;
+  background: #e8efdc;
+  border: 1px solid #d8e4c8;
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: .3px;
+  white-space: nowrap;
+}
+.product-sale-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  background: #e8efdc;
+  color: #4f663d;
+  border: 1px solid #d8e4c8;
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+.detail-pricing { margin: 14px 0 18px; }
+.detail-pricing .detail-price { margin: 0; }
+.detail-pricing .detail-original-price { font-size: 14px; }
+.detail-pricing .detail-discount { font-size: 10px; }
+.shared-product-pricing { margin: 18px 0; }
+.shared-product-pricing .shared-product-price { margin: 0; }
+.shared-product-pricing .shared-product-original-price { font-size: 15px; }
+.shared-product-pricing .shared-product-discount { font-size: 10px; }
+.tr-admin-pricing { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.tr-admin-pricing s { color: #858b80; font-size: 11px; }
+.tr-admin-pricing small { color: #587044; font-size: 10px; font-weight: 700; }

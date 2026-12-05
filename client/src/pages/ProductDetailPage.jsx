@@ -6,6 +6,13 @@ import '../styles.css';
 
 const WHATSAPP_NUMBER = '919270121685';
 
+function getDiscount(price, compareAtPrice) {
+  const current = Number(price);
+  const original = Number(compareAtPrice);
+  if (!Number.isFinite(current) || !Number.isFinite(original) || current <= 0 || original <= current) return null;
+  return Math.round(((original - current) / original) * 100);
+}
+
 export default function ProductDetailPage() {
   const { slug } = useParams();
   const [product, setProduct] = useState(null);
@@ -51,7 +58,15 @@ export default function ProductDetailPage() {
         <div className="shared-product-info">
           <span className="eyebrow">{product.category}</span>
           <h1>{product.name}</h1>
-          <strong className="shared-product-price">{money(product.price)}</strong>
+          <div className="shared-product-pricing">
+            <strong className="shared-product-price">{money(product.price)}</strong>
+            {getDiscount(product.price, product.compareAtPrice) !== null && (
+              <>
+                <span className="shared-product-original-price">{money(product.compareAtPrice)}</span>
+                <span className="shared-product-discount">{getDiscount(product.price, product.compareAtPrice)}% OFF</span>
+              </>
+            )}
+          </div>
           <p className="shared-product-description">{product.description}</p>
           <div className="shared-product-specs"><span>Material<strong>{product.material || 'PLA'}</strong></span><span>Dimensions<strong>{product.dimensions || 'Made to fit'}</strong></span><span>Availability<strong>{product.madeToOrder ? 'Made to order' : `${product.stock ?? 0} in stock`}</strong></span></div>
           <div className="shared-product-actions"><a className="btn btn-dark" href={orderUrl} target="_blank" rel="noreferrer"><ShoppingBag size={17}/> Enquire / Order</a><button className="btn btn-outline" onClick={share}><Share2 size={17}/> Share product</button></div>

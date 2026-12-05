@@ -92,6 +92,13 @@ const fallbackHeroSlides = [
   { image: '/lipstickeychain.jpeg', alt: '3D-printed lipstick holder and keychain', eyebrow: 'SMALL DESIGN. BIG PERSONALITY.', title: 'Carry your style.', description: 'A playful lipstick holder and keychain, designed to keep your everyday essentials close.', note: 'LIPSTICK HOLDER + KEYCHAIN', buttonText: 'Explore the collection', buttonLink: '#shop' }
 ];
 
+function getDiscount(price, compareAtPrice) {
+  const current = Number(price);
+  const original = Number(compareAtPrice);
+  if (!Number.isFinite(current) || !Number.isFinite(original) || current <= 0 || original <= current) return null;
+  return Math.round(((original - current) / original) * 100);
+}
+
 function productSlug(product) {
   return product.slug || `${(product.name || 'product').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${String(product._id || '').slice(-6)}`;
 }
@@ -757,7 +764,15 @@ Please confirm my order, delivery charges and payment details.`;
                     <span className="product-category">{p.category}</span>
                     <h3>{p.name}</h3>
                   </div>
-                  <b>{money(p.price)}</b>
+                  <div className="product-pricing">
+                    <b className="product-current-price">{money(p.price)}</b>
+                    {getDiscount(p.price, p.compareAtPrice) !== null && (
+                      <>
+                        <span className="product-original-price">{money(p.compareAtPrice)}</span>
+                        <span className="product-discount">{getDiscount(p.price, p.compareAtPrice)}% OFF</span>
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 <p className="product-material">
@@ -983,7 +998,15 @@ Please confirm my order, delivery charges and payment details.`;
             <div className="detail-copy">
               <span className="eyebrow">{selected.category}</span>
               <h2>{selected.name}</h2>
-              <b className="detail-price">{money(selected.price)}</b>
+              <div className="detail-pricing">
+                <b className="detail-price">{money(selected.price)}</b>
+                {getDiscount(selected.price, selected.compareAtPrice) !== null && (
+                  <>
+                    <span className="detail-original-price">{money(selected.compareAtPrice)}</span>
+                    <span className="detail-discount">{getDiscount(selected.price, selected.compareAtPrice)}% OFF</span>
+                  </>
+                )}
+              </div>
               <button type="button" className="share-product-detail" onClick={() => shareProduct(selected)}><Share2 size={16} /> Share this product</button>
               <p>{selected.description}</p>
 
